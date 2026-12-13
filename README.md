@@ -41,6 +41,10 @@ O MVP mantém a conexão Odoo Online existente. Não usar credenciais de produç
 
 O tooling Android foi recuperado da baseline: `make tooling-test`, `make android-doctor`, `make mobile-check`, `make verify` e `make android-evidence` (somente em dispositivo/AVD isolado de teste). Consulte o [guia de tooling](scripts/README.md). O cenário sintético não contacta Odoo real. A CI do workspace executa os testes Python, mas ainda não executa o emulador.
 
+## Primeiro gate Odoo local
+
+O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 19, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a execução real requer os repos de addons e infra, ainda pendentes. Nenhum endpoint customizado ou ambiente real foi instalado.
+
 ## Arquitetura e próximos passos
 
 - [Arquitetura atual e alvo](docs/architecture.md)

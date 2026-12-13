@@ -20,3 +20,7 @@ Components should provide make test, make lint and make build. These targets may
 ## Tooling móvel preservado
 
 Consultar [scripts/README.md](../scripts/README.md) para diagnóstico de Flutter/Android, verificação de builds, jornada sintética e evidências locais. `make tooling-test` requer o submodule `app/` inicializado; roda também na CI do workspace. `make check` continua independente da toolchain Flutter/Android. Não usar logs/capturas em repos públicos sem revisão.
+
+## Primeiro ambiente Odoo local
+
+Usar o [gate de aceitação](../contracts/odoo-local.md) como interface de integração entre addons, infra e Flutter. O probe e os testes unitários ficam no superproject; a fixture Odoo e o stack devem viver nos respetivos subrepos. A execução real é opt-in, sem credenciais de produção, não está na CI normal.
