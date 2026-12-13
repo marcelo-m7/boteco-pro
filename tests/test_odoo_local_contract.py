@@ -32,7 +32,7 @@ class FixtureClient:
         self.wrong_user = False
 
     def version(self):
-        return {"version": "19.0"}
+        return {"version": "20.0"}
 
     def call(self, model, method, payload=None, auth="valid"):
         payload = payload or {}

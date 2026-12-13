@@ -31,3 +31,7 @@ Preservar MVP direto em modo explicitamente separado enquanto a integração loc
 Odoo Online não é destino para instalar addons Python arbitrários. Validar plano/API, permissões e operações suportadas numa instância de testes. Não enviar credenciais ao Flutter para sincronização fiscal; o adaptador fica no servidor local. Separar contabilização, emissão fiscal e pagamento.
 
 Nenhuma venda, pagamento, escrita contabilística ou emissão fiscal real será ativada apenas por integrar este superproject.
+
+## Baseline de versões
+
+Odoo Community 20.0 + PostgreSQL >=16 no estabelecimento; Odoo Online Enterprise SaaS 20.x como destino fiscal remoto. Separar credenciais, identidades e bases. A localização fiscal, moeda e empresa remotas precisam de mapeamento e validação; não publicar configuração real nem habilitar escritas até concluir os gates. A versão SaaS menor não equivale a uma instalação local idêntica.
