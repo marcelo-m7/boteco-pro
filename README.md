@@ -58,7 +58,7 @@ O tooling Android foi recuperado da baseline: `make tooling-test`, `make android
 
 ## Primeiro gate Odoo local
 
-O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 20, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a fixture de duas empresas e o contrato HTTPS real passaram em CI, com 10 verificações negativas de leitura. A validação Flutter em dispositivo real e a autorização completa de operações continuam pendentes. Nenhum ambiente de produção foi alterado.
+O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 20, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a fixture de duas empresas e o contrato HTTPS real passaram em CI, com 10 verificações negativas de leitura. A CI inclui um gate adicional para o cliente Dart real; a validação Flutter em dispositivo real e a autorização completa de operações continuam pendentes. Nenhum ambiente de produção foi alterado.
 
 ## Arquitetura e próximos passos
 
