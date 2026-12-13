@@ -6,7 +6,7 @@ Ecossistema de gestão de bares e restaurantes da Monynha Softwares. Este superp
 
 | Componente | Estado |
 | --- | --- |
-| [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; baseline anterior preservada até aprovação da CI Android da adaptação 20.x |
+| [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; adaptação 20.x aprovada em análise, testes e builds Web/Android; E2E Odoo local pendente |
 | [Website](https://github.com/marcelo-m7/BotecoPRO-website) — website/ | Integrado; documentação alinhada com Odoo 20 |
 | [Addons Odoo local](https://github.com/marcelo-m7/boteco-pro-odoo) — odoo/ | Integrado; instalação e schema nativo Odoo 20.0 aprovados em CI |
 | [Infraestrutura](https://github.com/marcelo-m7/boteco-pro-infra) — infra/ | Integrado; instalação e HTTPS loopback aprovados em CI |
