@@ -4,9 +4,9 @@ COMPOSE ?= docker compose
 DEVTOOLS = $(PYTHON) scripts/botecopro.py
 ANDROID_REPEAT ?= 1
 
-.PHONY: help bootstrap check doctor status test lint build dev logs down tooling-test mobile-check android-doctor android-build android-smoke android-integration android-evidence evidence-audit report verify
+.PHONY: help bootstrap check doctor status test lint build local-init local-smoke dev logs down tooling-test mobile-check android-doctor android-build android-smoke android-integration android-evidence evidence-audit report verify
 help:
-	@printf '%s\n' 'bootstrap  Checkout pinned component revisions' 'check      Validate template metadata and tests' 'doctor     Check initialized and pinned revisions' 'status     Show workspace status' 'test/lint/build  Run component targets' 'dev/logs/down    Manage optional Compose environment' 'tooling-test     Run mobile tooling unit tests' 'mobile-check/verify  Flutter validation' 'android-doctor/build/smoke/integration/evidence  Android test tooling' 'evidence-audit/report  Review local evidence'
+	@printf '%s\n' 'bootstrap  Checkout pinned component revisions' 'check      Validate template metadata and tests' 'doctor     Check initialized and pinned revisions' 'status     Show workspace status' 'test/lint/build  Run component targets' 'local-init/dev/local-smoke/logs/down  Manage isolated Odoo 20 test environment' 'tooling-test     Run mobile tooling unit tests' 'mobile-check/verify  Flutter validation' 'android-doctor/build/smoke/integration/evidence  Android test tooling' 'evidence-audit/report  Review local evidence'
 
 bootstrap:
 	git submodule sync --recursive
@@ -29,14 +29,21 @@ test: check
 lint build:
 	$(PYTHON) scripts/ecosystem.py run $@
 
+local-init:
+	$(MAKE) -C infra prepare
+	$(MAKE) -C infra init ODOO_ADDONS_DIR=../odoo/addons ODOO_INIT_MODULES=boteco_base
+
 dev:
-	$(COMPOSE) up -d --build
+	$(MAKE) -C infra up ODOO_ADDONS_DIR=../odoo/addons
+
+local-smoke:
+	$(MAKE) -C infra smoke
 
 logs:
-	$(COMPOSE) logs --follow
+	cd infra && ODOO_ADDONS_DIR=../odoo/addons $(COMPOSE) logs --follow
 
 down:
-	$(COMPOSE) down
+	$(MAKE) -C infra down ODOO_ADDONS_DIR=../odoo/addons
 
 # Android tooling is opt-in and uses the pinned app.
 tooling-test:

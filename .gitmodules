@@ -4,3 +4,9 @@
 [submodule "website"]
 	path = website
 	url = https://github.com/marcelo-m7/BotecoPRO-website.git
+[submodule "odoo"]
+	path = odoo
+	url = https://github.com/marcelo-m7/boteco-pro-odoo.git
+[submodule "infra"]
+	path = infra
+	url = https://github.com/marcelo-m7/boteco-pro-infra.git
