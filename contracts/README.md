@@ -1,5 +1,5 @@
-# Shared contracts
+# Contratos Boteco Pro
 
-Add real OpenAPI, JSON Schema or equivalent specifications when components need a shared interface. Do not invent placeholder endpoints. Each contract has an owner, version, consumers, compatibility rules and examples using synthetic data.
+A baseline usa o contrato Odoo JSON-2 existente; consultar a [documentação arquitetural anterior](https://github.com/marcelo-m7/BotecoPRO/blob/main/docs/architecture/odoo-online-direct.md). Não existe ainda API customizada local implementada.
 
-Treat the parent as the canonical source for cross-component contracts; generate clients where justified, and validate both provider and consumer behavior in CI. Prefer additive changes and explicit deprecation windows.
+Quando o addon local estiver disponível, documentar o contrato real da API (OpenAPI se REST), autorização, escopo empresa/POS, modelo de erro, IDs estáveis, versão e compatibilidade. Definir o esquema de evento da outbox em conjunto com o produtor e consumidor. Incluir testes de contrato, idempotência e reconciliação com dados sintéticos. Não publicar endpoints inventados como funcionais.

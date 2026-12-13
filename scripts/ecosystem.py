@@ -90,19 +90,39 @@ def doctor(root):
                          "Inspect local work before make bootstrap.")
 
 
+# Native entry points for the existing components; no changes to their history.
+NATIVE_TARGETS = {
+    "app": {
+        "test": ["flutter", "test"],
+        "lint": ["flutter", "analyze", "--fatal-infos"],
+        "build": ["flutter", "build", "apk", "--debug", "--no-pub"],
+    },
+    "website": {
+        name: ["pnpm", "run", name] for name in ("test", "lint", "build")
+    },
+}
+
+
+def component_command(directory, path, target):
+    if any((directory / name).is_file()
+           for name in ("Makefile", "makefile", "GNUmakefile")):
+        return [os.environ.get("MAKE", "make"), target]
+    if path in NATIVE_TARGETS:
+        return NATIVE_TARGETS[path][target]
+    raise ValueError(f"No command configured for {path}")
+
+
 def run_components(root, target):
+    doctor(root)
     paths = components(root)
     for path in paths:
         directory = root / path
         if not directory.is_dir() or Path(git(directory, "rev-parse",
                 "--show-toplevel").strip()).resolve() != directory.resolve():
             raise ValueError(f"Component not initialized: {path}")
-        if not any((directory / name).is_file()
-                   for name in ("Makefile", "makefile", "GNUmakefile")):
-            raise ValueError(f"Component has no Makefile: {path}")
         print(f"==> {path}: {target}", flush=True)
-        subprocess.run([os.environ.get("MAKE", "make"), "-C", str(directory),
-                        target], check=True)
+        subprocess.run(component_command(directory, path, target),
+                       cwd=directory, check=True)
     if not paths:
         print("No components registered; no component commands executed.")
 

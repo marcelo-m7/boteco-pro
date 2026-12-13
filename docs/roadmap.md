@@ -1,0 +1,14 @@
+# Roadmap do ecossistema
+
+| Prioridade | Entrega | Critério de aceitação |
+| --- | --- | --- |
+| P0 | Fundação do superproject | Gitlinks reais e checkout verificável, documentação alinhada com MVP |
+| P0 | Reconciliar superproject anterior | Inventariar scripts, testes, documentação e fluxos em uso; não arquivar antes da paridade |
+| P0 | Backend local | Selecionar/criar repo de addons; Odoo + PostgreSQL reproduzíveis, autenticação e API mínima read-only |
+| P0 | Infra do estabelecimento | Selecionar/criar repo; TLS na LAN, configuração segura, persistência, backups e teste de restauração |
+| P1 | Flutter local | Adaptador de transporte, descoberta/configuração segura, catálogo e mesas contra instância de teste |
+| P1 | Operação escrita | Pedido sintético autorizado e idempotente; sem faturação ou pagamentos reais |
+| P1 | Integração fiscal | Validar jurisdição/plano/API, mapear entidades, outbox, reconciliação e testes de falhas |
+| P2 | Releases e fleet | Artefactos imutáveis, versões compatíveis, rollout, rollback e monitorização |
+
+Não abrir vários backends redundantes. Começar pelo menor fluxo vertical verificável: consulta de catálogo/mesas Flutter → Odoo local de teste. Só evoluir para escritas e fiscal após os gates do ADR 0002.

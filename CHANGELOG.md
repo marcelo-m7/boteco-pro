@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Stack-neutral superproject template with native Git submodules.
-- Developer commands, workspace metadata validation and unit tests.
-- Engineering, security, architecture and release conventions.
-- Parent CI and pull request checklist.
+- Adopt the Monynha superproject template for Boteco Pro.
+- Pin existing Flutter and website commits from the previous product superproject.
+- Add native component command adapters and CI checkout verification.
+- Define the current MVP, proposed Edge-to-Cloud migration and prioritized roadmap.
