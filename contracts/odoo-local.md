@@ -1,6 +1,6 @@
 # Odoo local — primeiro contrato de aceitação (P0)
 
-**Estado:** fixture e probe aprovados contra Odoo 20 real em CI; Flutter contra Odoo local ainda pendente. Não é uma API nova nem um backend de produção.
+**Estado:** fixture e probe aprovados contra Odoo 20 real em CI; cliente Flutter/Dart aprovado em CI; dispositivo Android/LAN ainda pendente. Não é uma API nova nem um backend de produção.
 
 A referência é a revisão Flutter fixada no superproject e a [API JSON-2 de Odoo 20](https://www.odoo.com/documentation/20.0/developer/reference/external_api.html). A app já usa HTTPS, API key de utilizador, contexto de empresa e cabeçalho de base de dados opcional. Para o primeiro incremento, reutilizar modelos nativos, sem duplicar o catálogo em outro serviço.
 
@@ -57,8 +57,8 @@ CI real: [execução inicial aprovada](https://github.com/marcelo-m7/boteco-pro/
 3. Executar este gate contra Odoo real e depois o fluxo Flutter nativo com HTTPS confiável, verificando autorização, catálogo, mesas e drafts não fiscais. Não mudar o modo Odoo Online existente.
 4. Adicionar CI de integração isolada e evidência sanitizada. Fiscal, pagamentos, abertura/fecho de sessões e operação offline completa são gates seguintes.
 
-A aprovação real depende de execução em servidor real. O probe não certifica compliance fiscal, não prova ACL de escrita em todos os modelos e não substitui testes Flutter.
+O probe e o smoke Dart passaram em servidor real descartável. O probe não certifica compliance fiscal, não prova ACL de escrita em todos os modelos e não substitui testes Flutter.
 
 ## Flutter runtime gate
 
-The integration workflow also runs the pinned app's `test/odoo_live_smoke_test.dart` on a GitHub-hosted Linux runner. Dependencies are resolved before the ephemeral API key exists. The fixture certificate is temporarily trusted in the runner OS store and removed during cleanup. The smoke exercises the actual Dart JSON-2 transport, identity, POS, currency, pricelist if configured, sessions, payment metadata, catalog and restaurant. This is a service-level test, not Android UI or offline E2E; it cannot substitute for device/LAN validation. No real Odoo Online credentials are used.
+The integration workflow also runs the pinned app's `test/odoo_live_smoke_test.dart` on a GitHub-hosted Linux runner. Dependencies are resolved before the ephemeral API key exists. The fixture certificate is temporarily trusted in the runner OS store and removed during cleanup. The smoke exercises the actual Dart JSON-2 transport, identity, POS, currency, pricelist if configured, sessions, payment metadata, catalog and restaurant. The service-level smoke passed in [CI 49119820416](https://github.com/marcelo-m7/boteco-pro/actions/runs/49119820416). This is a service-level test, not Android UI or offline E2E; it cannot substitute for device/LAN validation. No real Odoo Online credentials are used.
