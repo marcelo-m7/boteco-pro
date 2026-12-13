@@ -1,0 +1,24 @@
+name: Odoo 20 draft HTTPS rehearsal
+on:
+  pull_request:
+    paths:
+      - 'odoo'
+      - 'infra'
+      - 'scripts/*draft*'
+      - '.github/workflows/odoo-draft-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: odoo-draft-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  draft-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: sh scripts/test_draft_contract.sh
