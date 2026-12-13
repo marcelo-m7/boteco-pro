@@ -1,0 +1,17 @@
+{
+  "company_id": 1,
+  "foreign_company_id": 2,
+  "pos_id": 11,
+  "foreign_pos_id": 12,
+  "category_id": 21,
+  "floor_id": 31,
+  "foreign_floor_id": 32,
+  "table_id": 41,
+  "foreign_table_id": 42,
+  "product_ids": [
+    51,
+    52,
+    53
+  ],
+  "foreign_product_id": 54
+}
