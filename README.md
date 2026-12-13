@@ -6,7 +6,7 @@ Ecossistema de gestão de bares e restaurantes da Monynha Softwares. Este superp
 
 | Componente | Estado |
 | --- | --- |
-| [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; adaptação 20.x aprovada em análise, testes e builds Web/Android; E2E Odoo local pendente |
+| [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; leitura Odoo 20 e transporte de criação em CI; interface de escrita e dispositivo/LAN pendentes |
 | [Website](https://github.com/marcelo-m7/BotecoPRO-website) — website/ | Integrado; documentação alinhada com Odoo 20 |
 | [Addons Odoo local](https://github.com/marcelo-m7/boteco-pro-odoo) — odoo/ | Integrado; instalação e schema nativo Odoo 20.0 aprovados em CI |
 | [Infraestrutura](https://github.com/marcelo-m7/boteco-pro-infra) — infra/ | Integrado; instalação e HTTPS loopback aprovados em CI |
@@ -72,4 +72,4 @@ A arquitetura alvo prevê Odoo local com addons, operação na rede do estabelec
 
 ## Comandas nativas — fase de validação
 
-O teste nativo Odoo 20 comprova persistência de uma comanda de mesa em `pos.order`, repetição por UUID sem duplicação e inclusão sequencial de linhas de dois clientes, sem pagamentos/faturas. O Flutter continua read-only; submissão controlada, preços no servidor e concorrência real permanecem pendentes. Ver [issue #12](https://github.com/marcelo-m7/boteco-pro/issues/12) e `odoo/docs/native-drafts.md`.
+O teste nativo Odoo 20 comprova persistência de uma comanda de mesa em `pos.order`, repetição por UUID sem duplicação e inclusão sequencial de linhas de dois clientes, sem pagamentos/faturas. A submissão controlada, preços no servidor e concorrência HTTPS em fixture descartável passaram no PR #16. O transporte Flutter está integrado, mas não ligado à interface; reconciliação e validação em dispositivo/LAN são gates pendentes. Ver [issue #12](https://github.com/marcelo-m7/boteco-pro/issues/12) e `odoo/docs/native-drafts.md`.
