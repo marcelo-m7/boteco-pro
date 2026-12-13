@@ -6,10 +6,10 @@ Ecossistema de gestão de bares e restaurantes da Monynha Softwares. Este superp
 
 | Componente | Estado |
 | --- | --- |
-| [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; MVP Odoo Online direto, leitura e comanda local não fiscal |
-| [Website](https://github.com/marcelo-m7/BotecoPRO-website) — website/ | Integrado; revisão herdada do superproject anterior |
-| [Addons Odoo local](https://github.com/marcelo-m7/boteco-pro-odoo) — odoo/ | Fundação Odoo 20.0 em validação |
-| [Infraestrutura](https://github.com/marcelo-m7/boteco-pro-infra) — infra/ | Stack de teste Odoo 20.0/PostgreSQL 16 em validação |
+| [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; baseline anterior preservada até aprovação da CI Android da adaptação 20.x |
+| [Website](https://github.com/marcelo-m7/BotecoPRO-website) — website/ | Integrado; documentação alinhada com Odoo 20 |
+| [Addons Odoo local](https://github.com/marcelo-m7/boteco-pro-odoo) — odoo/ | Integrado; instalação e schema nativo Odoo 20.0 aprovados em CI |
+| [Infraestrutura](https://github.com/marcelo-m7/boteco-pro-infra) — infra/ | Integrado; instalação e HTTPS loopback aprovados em CI |
 
 A primeira composição preserva os gitlinks de [BotecoPRO](https://github.com/marcelo-m7/BotecoPRO), o superproject anterior. Não implica atualização das aplicações, deploy ou substituição imediata dos fluxos existentes. Git é a fonte de verdade para os commits fixados; não seguir branches flutuantes.
 
@@ -39,7 +39,18 @@ make build
 
 O build móvel é APK Android de debug, não distribuição de produção. Consultar a documentação e CI de cada componente para versões de Flutter/Java/Android/Node/pnpm. Os checks do superproject validam metadados e checkout, não substituem a CI nativa nem constituem testes E2E.
 
-O MVP mantém a conexão Odoo Online existente. Não usar credenciais de produção em testes, não embutir API keys no website, não publicar dados de clientes. Nenhum ambiente Compose ou deploy está ativo neste repositório.
+O MVP mantém a conexão Odoo Online existente. Não usar credenciais de produção em testes, não embutir API keys no website, não publicar dados de clientes. Stack descartável em `infra/`; nenhum deploy de produção foi realizado.
+
+## Ambiente Odoo 20 local (teste descartável)
+
+```sh
+make local-init
+make dev
+make local-smoke
+make down
+```
+
+A inicialização monta os addons do checkout fixado. O proxy escuta apenas em `127.0.0.1:8443`; a base e as credenciais são sintéticas. Não é um ambiente de produção ou uma fixture multiempresa completa. `make down` preserva os volumes. Ver [infra/README.md](infra/README.md).
 
 ## Validação móvel e evidências
 
@@ -47,7 +58,7 @@ O tooling Android foi recuperado da baseline: `make tooling-test`, `make android
 
 ## Primeiro gate Odoo local
 
-O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 20, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a execução real requer os repos de addons e infra, em validação. Nenhum endpoint customizado ou ambiente real foi instalado.
+O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 20, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a execução completa depende da fixture de duas empresas e das ACLs ainda por implementar. A instalação do addon e HTTPS local já passaram nas CI dos componentes. Nenhum ambiente de produção foi alterado.
 
 ## Arquitetura e próximos passos
 

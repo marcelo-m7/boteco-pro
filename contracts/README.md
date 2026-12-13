@@ -6,4 +6,4 @@ Quando o addon local estiver disponível, documentar o contrato real da API (Ope
 
 ## Primeiro contrato local
 
-[Gate Odoo 20 local](odoo-local.md) — probe read-only, fixture sintética de duas empresas e testes de isolamento. Implementado no superproject; execução contra Odoo real depende dos componentes ainda em falta.
+[Gate Odoo 20 local](odoo-local.md) — probe read-only, fixture sintética de duas empresas e testes de isolamento. Implementado no superproject; execução contra Odoo real depende da fixture sintética e ACLs ainda por implementar; a fundação Odoo 20 e o stack HTTPS local foram integrados e passaram nas CI próprias.
