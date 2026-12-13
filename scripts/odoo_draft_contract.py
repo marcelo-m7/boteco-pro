@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 from threading import Barrier
+from urllib.error import HTTPError, URLError
+from urllib.request import Request
 
 from odoo_local_contract import Client, ContractError, Rejected, require
 
@@ -16,19 +18,42 @@ def call(key, payload, context=None, auth="valid"):
     arguments = {"payload": payload}
     if context is not None:
         arguments["context"] = context
+    headers = {"Content-Type": "application/json", "X-Odoo-Database": "boteco_contract_test"}
+    if auth != "missing":
+        headers["Authorization"] = "bearer " + (key if auth == "valid" else "invalid-contract-test-key")
+    req = Request(client.origin + PATH, headers=headers,
+                  data=json.dumps(arguments).encode(), method="POST")
     try:
-        return (200, client._request(PATH, arguments, auth=auth))
-    except Rejected as error:
-        return (error.status, None)
+        with client.opener.open(req, timeout=15) as result:
+            return (result.status, json.loads(result.read(100_000)))
+    except HTTPError as error:
+        # Only known, static messages may be surfaced. Never print raw error bodies.
+        known = {"Invalid draft scope", "An open current session is required",
+                 "Unsupported pricing configuration", "Product not available for this POS",
+                 "Invalid draft schema", "Draft conflict", "Table already has an open draft",
+                 "Writable Boteco draft credential required", "Boteco draft permission required",
+                 "Unsupported product configuration", "Unsupported product price",
+                 "Draft persistence failed", "Draft line conflict"}
+        try:
+            body = json.loads(error.read(100_000))
+            message = body.get("message") if isinstance(body, dict) else None
+            reason = message if isinstance(message, str) and message in known else "unclassified"
+        except (ValueError, OSError):
+            reason = "unclassified"
+        finally:
+            error.close()
+        return (error.code, reason)
+    except (URLError, OSError, ValueError):
+        raise ContractError("Draft HTTPS request failed") from None
 
 
 def reject(result, statuses, label):
-    require(result[0] in statuses, f"{label}: expected rejection, got HTTP {result[0]}")
+    require(result[0] in statuses, f"{label}: expected rejection, got HTTP {result[0]} ({result[1] if isinstance(result[1], str) else 'no error'} )")
 
 
 def receipt(result, payload, currency):
     status, value = result
-    require(status == 200 and isinstance(value, dict), f"Draft request failed: HTTP {status}")
+    require(status == 200 and isinstance(value, dict), f"Draft request failed: HTTP {status} ({value if isinstance(value, str) else 'no error'})")
     require(value.get("version") == 1 and value.get("state") == "draft"
             and value.get("order_uuid") == payload["order_uuid"]
             and type(value.get("order_id")) is int and value["order_id"] > 0

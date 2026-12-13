@@ -16,7 +16,14 @@ company = env["res.company"].browse(f["company_id"])
 config = env["pos.config"].with_company(company).browse(f["pos_id"])
 assert config.company_id == company
 assert not config.current_session_id
-config.write({"cash_rounding": False, "use_presets": False})
+# A normal POS may have no explicit pricelist; v1 requires one.
+pricelist = env["product.pricelist"].with_company(company).create({
+    "name": "Boteco QA pricelist", "company_id": company.id,
+    "currency_id": config.currency_id.id,
+})
+config.write({"cash_rounding": False, "use_presets": False,
+              "use_pricelist": True, "pricelist_id": pricelist.id,
+              "available_pricelist_ids": [Command.set(pricelist.ids)]})
 # The native UI explicitly rejects SUPERUSER_ID outside test mode.
 # Open the disposable session as a dedicated synthetic POS manager.
 manager = env["res.users"].create({
@@ -31,6 +38,8 @@ assert session
 session.set_opening_control(0, None)
 session = session.sudo()
 assert session.state == "opened"
+assert config.pricelist_id == pricelist and pricelist.currency_id == config.currency_id
+assert not config.cash_rounding and not config.use_presets
 product = env["product.product"].with_company(company).browse(f["product_ids"][0])
 product.write({"list_price": 3, "taxes_id": [Command.clear()]})
 assert config.pricelist_id._get_product_price(product, 2) == 3
