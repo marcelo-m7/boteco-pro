@@ -1,0 +1,27 @@
+name: Odoo 20 integration
+on:
+  pull_request:
+    paths:
+      - 'odoo'
+      - 'infra'
+      - 'contracts/**'
+      - 'scripts/odoo_local_contract.py'
+      - 'scripts/test_local_contract.sh'
+      - '.github/workflows/odoo-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: odoo-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Run disposable native Odoo contract
+        run: sh scripts/test_local_contract.sh
