@@ -58,3 +58,7 @@ CI real: [execução inicial aprovada](https://github.com/marcelo-m7/boteco-pro/
 4. Adicionar CI de integração isolada e evidência sanitizada. Fiscal, pagamentos, abertura/fecho de sessões e operação offline completa são gates seguintes.
 
 A aprovação real depende de execução em servidor real. O probe não certifica compliance fiscal, não prova ACL de escrita em todos os modelos e não substitui testes Flutter.
+
+## Flutter runtime gate
+
+The integration workflow also runs the pinned app's `test/odoo_live_smoke_test.dart` on a GitHub-hosted Linux runner. Dependencies are resolved before the ephemeral API key exists. The fixture certificate is temporarily trusted in the runner OS store and removed during cleanup. The smoke exercises the actual Dart JSON-2 transport, identity, POS, currency, pricelist if configured, sessions, payment metadata, catalog and restaurant. This is a service-level test, not Android UI or offline E2E; it cannot substitute for device/LAN validation. No real Odoo Online credentials are used.

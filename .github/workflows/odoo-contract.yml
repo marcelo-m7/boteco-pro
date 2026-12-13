@@ -2,6 +2,7 @@ name: Odoo 20 integration
 on:
   pull_request:
     paths:
+      - 'app'
       - 'odoo'
       - 'infra'
       - 'contracts/**'
@@ -23,5 +24,16 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
-      - name: Run disposable native Odoo contract
+      - name: Set up pinned Flutter SDK
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.44.9'
+          channel: stable
+          cache: true
+      - name: Resolve app dependencies before issuing fixture credentials
+        working-directory: app
+        run: flutter pub get
+      - name: Run Python and native Flutter against disposable Odoo
+        env:
+          BOTECOPRO_CI_FLUTTER_SMOKE: '1'
         run: sh scripts/test_local_contract.sh
