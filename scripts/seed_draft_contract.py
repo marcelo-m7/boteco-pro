@@ -17,10 +17,19 @@ config = env["pos.config"].with_company(company).browse(f["pos_id"])
 assert config.company_id == company
 assert not config.current_session_id
 config.write({"cash_rounding": False, "use_presets": False})
-config.open_ui()
-session = config.current_session_id
+# The native UI explicitly rejects SUPERUSER_ID outside test mode.
+# Open the disposable session as a dedicated synthetic POS manager.
+manager = env["res.users"].create({
+    "name": "Boteco Session QA", "login": "boteco.session.contract",
+    "company_id": company.id, "company_ids": [Command.set(company.ids)],
+    "group_ids": [Command.set(env.ref("point_of_sale.group_pos_manager").ids)],
+})
+manager_config = config.with_user(manager).with_context(allowed_company_ids=company.ids)
+manager_config.open_ui()
+session = manager_config.current_session_id
 assert session
 session.set_opening_control(0, None)
+session = session.sudo()
 assert session.state == "opened"
 product = env["product.product"].with_company(company).browse(f["product_ids"][0])
 product.write({"list_price": 3, "taxes_id": [Command.clear()]})
