@@ -42,7 +42,12 @@ p = Path("nginx.conf")
 s = p.read_text()
 needle = "    location / { return 404; }"
 assert s.count(needle) == 1
-p.write_text(s.replace(needle, """    location = /json/2/pos.order/boteco_create_draft {
+p.write_text(s.replace(needle, """    location = /json/2/pos.order/boteco_reconcile_draft {
+        limit_except POST { deny all; }
+        client_max_body_size 64k;
+        proxy_pass http://odoo:8069;
+    }
+    location = /json/2/pos.order/boteco_create_draft {
         limit_except POST { deny all; }
         client_max_body_size 64k;
         proxy_pass http://odoo:8069;
@@ -57,3 +62,10 @@ cd "$root"
 BOTECOPRO_DRAFT_FIXTURE="$tmp/draft.json" python3 scripts/odoo_draft_contract.py
 cd "$root/infra"
 docker compose exec -T odoo /entrypoint.sh odoo shell -d boteco_contract_test --no-http < "$root/scripts/verify_draft_contract.py"
+
+# Mutate one synthetic draft as native Odoo, then check read-only recovery.
+docker compose exec -T odoo /entrypoint.sh odoo shell -d boteco_contract_test --no-http < "$root/scripts/mutate_draft_contract.py"
+cd "$root"
+BOTECOPRO_DRAFT_FIXTURE="$tmp/draft.json" python3 scripts/odoo_draft_contract.py --after-change
+cd "$root/infra"
+docker compose exec -T -e BOTECOPRO_DRAFT_CHANGED=1 odoo /entrypoint.sh odoo shell -d boteco_contract_test --no-http < "$root/scripts/verify_draft_contract.py"

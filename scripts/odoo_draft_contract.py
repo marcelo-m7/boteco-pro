@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import json
 import os
+import sys
 from pathlib import Path
 from threading import Barrier
 from urllib.error import HTTPError, URLError
@@ -11,9 +12,10 @@ from urllib.request import Request
 from odoo_local_contract import Client, ContractError, Rejected, require
 
 PATH = "/json/2/pos.order/boteco_create_draft"
+RECONCILE = "/json/2/pos.order/boteco_reconcile_draft"
 
 
-def call(key, payload, context=None, auth="valid"):
+def call(key, payload, context=None, auth="valid", reconcile=False):
     client = Client("https://localhost:8443", key, "infra/.artifacts/tls/localhost.pem")
     arguments = {"payload": payload}
     if context is not None:
@@ -21,7 +23,7 @@ def call(key, payload, context=None, auth="valid"):
     headers = {"Content-Type": "application/json", "X-Odoo-Database": "boteco_contract_test"}
     if auth != "missing":
         headers["Authorization"] = "bearer " + (key if auth == "valid" else "invalid-contract-test-key")
-    req = Request(client.origin + PATH, headers=headers,
+    req = Request(client.origin + (RECONCILE if reconcile else PATH), headers=headers,
                   data=json.dumps(arguments).encode(), method="POST")
     try:
         with client.opener.open(req, timeout=15) as result:
@@ -64,6 +66,16 @@ def receipt(result, payload, currency):
     return value
 
 
+def reconciliation(result, expected):
+    status, value = result
+    require(status == 200 and isinstance(value, dict), f"Reconciliation failed: HTTP {status}")
+    require(value.get("version") == 1 and value.get("status") == expected,
+            "Unexpected reconciliation outcome")
+    require(set(value) == ({"version", "status", "receipt"} if expected == "matched"
+                           else {"version", "status"}), "Unexpected reconciliation fields")
+    return value
+
+
 def simultaneous(key, payloads):
     barrier = Barrier(2)
     def submit(payload):
@@ -82,6 +94,17 @@ def main():
     ro = os.environ["BOTECOPRO_DRAFT_READONLY_KEY"]
     reader = os.environ["BOTECOPRO_READER_WRITE_KEY"]
     first = f["first"]
+    if sys.argv[1:] == ["--after-change"]:
+        reconciliation(call(ro, first, reconcile=True), "changed_or_closed")
+        reject(call(key, first), {400, 422}, "native change must block replay")
+        print("PASS changed draft reconciliation and replay guard")
+        return
+    require(not sys.argv[1:], "Unknown argument")
+    reconciliation(call(ro, first, reconcile=True), "unresolved")
+    reject(call(ro, first, auth="missing", reconcile=True), {401, 403}, "missing reconciliation key")
+    reject(call(reader, first, reconcile=True), {401, 403}, "catalog reconciliation denial")
+    reject(call(ro, dict(first, company_id=f["foreign_company_id"]), reconcile=True),
+           {401, 403}, "foreign reconciliation company")
     reject(call(key, first, auth="missing"), {401, 403}, "missing key")
     reject(call(key, first, auth="invalid"), {401, 403}, "invalid key")
     reject(call(reader, first), {401, 403}, "catalog user with writable key")
@@ -109,9 +132,14 @@ def main():
     require(results[0]["order_id"] == results[1]["order_id"]
             and sorted(x["replayed"] for x in results) == [False, True],
             "Concurrent replay did not yield one canonical order")
+    match = reconciliation(call(ro, first, reconcile=True), "matched")
+    recovered = receipt((200, match["receipt"]), first, f["currency_id"])
+    require(recovered["order_id"] == results[0]["order_id"] and recovered["replayed"],
+            "Reconciliation identity differs from persisted creation receipt")
     changed = deepcopy(first)
     changed["lines"][0]["quantity"] = 3
     reject(call(key, changed), {400, 422}, "changed replay")
+    reconciliation(call(ro, changed, reconcile=True), "unresolved")
     # Distinct UUIDs race for an empty table. One succeeds, one conflicts.
     payloads = [f["race_a"], f["race_b"]]
     results = simultaneous(key, payloads)
