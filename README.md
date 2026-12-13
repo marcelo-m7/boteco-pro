@@ -69,3 +69,7 @@ O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de ca
 - [Contratos](contracts/README.md)
 
 A arquitetura alvo prevê Odoo local com addons, operação na rede do estabelecimento e sincronização contabilística/fiscal controlada com Odoo Online. Isto ainda é uma proposta, não uma funcionalidade disponível. Emissão fiscal depende de enquadramento legal e validação especializada.
+
+## Comandas nativas — fase de validação
+
+O teste nativo Odoo 20 comprova persistência de uma comanda de mesa em `pos.order`, repetição por UUID sem duplicação e inclusão sequencial de linhas de dois clientes, sem pagamentos/faturas. O Flutter continua read-only; submissão controlada, preços no servidor e concorrência real permanecem pendentes. Ver [issue #12](https://github.com/marcelo-m7/boteco-pro/issues/12) e `odoo/docs/native-drafts.md`.
