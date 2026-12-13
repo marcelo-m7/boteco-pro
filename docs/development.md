@@ -16,3 +16,7 @@ For every product configure a protected default branch, review and CI requiremen
 The supplied CI validates only the parent workspace and its tests. For real product E2E tests, add a separate integration workflow that checks out pinned submodules using a scoped read-only GitHub App installation token or SSH deploy credentials when needed. The default GITHUB_TOKEN does not automatically grant access to other private repositories. Never expose those credentials to untrusted PR code; run privileged integration only on trusted refs or approved environments. Keep native component CI independent.
 
 Components should provide make test, make lint and make build. These targets may wrap the stack's native commands. Parent tests are not a substitute for application or integration tests.
+
+## Tooling móvel preservado
+
+Consultar [scripts/README.md](../scripts/README.md) para diagnóstico de Flutter/Android, verificação de builds, jornada sintética e evidências locais. `make tooling-test` requer o submodule `app/` inicializado; roda também na CI do workspace. `make check` continua independente da toolchain Flutter/Android. Não usar logs/capturas em repos públicos sem revisão.

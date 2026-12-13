@@ -24,4 +24,4 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - name: Validate workspace
-        run: make check && make doctor
+        run: make check && make doctor && make tooling-test

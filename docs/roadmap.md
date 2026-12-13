@@ -3,7 +3,7 @@
 | Prioridade | Entrega | Critério de aceitação |
 | --- | --- | --- |
 | P0 | Fundação do superproject | Gitlinks reais e checkout verificável, documentação alinhada com MVP |
-| P0 | Reconciliar superproject anterior | Inventariar scripts, testes, documentação e fluxos em uso; não arquivar antes da paridade |
+| P0 | Reconciliar superproject anterior | Tooling e inventário recuperados; validar builds, Android Evidence CI e website antes de arquivar ([migração](migration.md)) |
 | P0 | Backend local | Selecionar/criar repo de addons; Odoo + PostgreSQL reproduzíveis, autenticação e API mínima read-only |
 | P0 | Infra do estabelecimento | Selecionar/criar repo; TLS na LAN, configuração segura, persistência, backups e teste de restauração |
 | P1 | Flutter local | Adaptador de transporte, descoberta/configuração segura, catálogo e mesas contra instância de teste |

@@ -23,7 +23,7 @@ make doctor
 make status
 ```
 
-Requisitos para o workspace: Git, Make, Python 3.9+. Para desenvolver os componentes, instalar as ferramentas compatíveis com as revisões fixadas:
+Requisitos para o workspace: Git, Make, Python 3.10+. Para desenvolver os componentes, instalar as ferramentas compatíveis com as revisões fixadas:
 
 ```sh
 (cd app && flutter pub get)
@@ -36,6 +36,10 @@ make build
 O build móvel é APK Android de debug, não distribuição de produção. Consultar a documentação e CI de cada componente para versões de Flutter/Java/Android/Node/pnpm. Os checks do superproject validam metadados e checkout, não substituem a CI nativa nem constituem testes E2E.
 
 O MVP mantém a conexão Odoo Online existente. Não usar credenciais de produção em testes, não embutir API keys no website, não publicar dados de clientes. Nenhum ambiente Compose ou deploy está ativo neste repositório.
+
+## Validação móvel e evidências
+
+O tooling Android foi recuperado da baseline: `make tooling-test`, `make android-doctor`, `make mobile-check`, `make verify` e `make android-evidence` (somente em dispositivo/AVD isolado de teste). Consulte o [guia de tooling](scripts/README.md). O cenário sintético não contacta Odoo real. A CI do workspace executa os testes Python, mas ainda não executa o emulador.
 
 ## Arquitetura e próximos passos
 
