@@ -1,12 +1,12 @@
 # Odoo local — primeiro contrato de aceitação (P0)
 
-**Estado:** probe implementado; fixture e execução contra servidor Odoo 19 reais pendentes. Não é uma API nova nem um backend de produção.
+**Estado:** probe implementado; fixture e execução contra servidor Odoo 20 reais pendentes. Não é uma API nova nem um backend de produção.
 
-A referência é a revisão Flutter fixada no superproject e a [API JSON-2 de Odoo 19](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html). A app já usa HTTPS, API key de utilizador, contexto de empresa e cabeçalho de base de dados opcional. Para o primeiro incremento, reutilizar modelos nativos, sem duplicar o catálogo em outro serviço.
+A referência é a revisão Flutter fixada no superproject e a [API JSON-2 de Odoo 20](https://www.odoo.com/documentation/20.0/developer/reference/external_api.html). A app já usa HTTPS, API key de utilizador, contexto de empresa e cabeçalho de base de dados opcional. Para o primeiro incremento, reutilizar modelos nativos, sem duplicar o catálogo em outro serviço.
 
 ## Fixture sintética
 
-O repo de addons deverá fornecer um addon de teste/seed explicitamente separado de dados de produção. Criar uma base descartável **boteco_contract_test** Odoo 19, POS/Restaurant instalados; sem ligação a Odoo Online, pagamentos, emissão de documentos, dados pessoais ou crons de integração.
+O repo de addons deverá fornecer um addon de teste/seed explicitamente separado de dados de produção. Criar uma base descartável **boteco_contract_test** Odoo 20, POS/Restaurant instalados; sem ligação a Odoo Online, pagamentos, emissão de documentos, dados pessoais ou crons de integração.
 
 | Entidade | Requisito |
 | --- | --- |
@@ -37,7 +37,7 @@ O probe usa somente Python stdlib; a CA fornecida é usada para validação TLS/
 
 | Gate | Prova exigida |
 | --- | --- |
-| Versão | `GET /web/version` identifica Odoo 19 |
+| Versão | `GET /web/version` identifica Odoo 20 |
 | Auth | Sem chave e chave inválida → 401/403; chave válida devolve operador A |
 | Configuração | Empresa A, POS restaurante A e categoria A disponíveis |
 | Catálogo | `search_count` coincide com o manifesto; páginas ordenadas, sem duplicação, campos esperados e preço válido |

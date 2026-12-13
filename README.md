@@ -8,10 +8,14 @@ Ecossistema de gestão de bares e restaurantes da Monynha Softwares. Este superp
 | --- | --- |
 | [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; MVP Odoo Online direto, leitura e comanda local não fiscal |
 | [Website](https://github.com/marcelo-m7/BotecoPRO-website) — website/ | Integrado; revisão herdada do superproject anterior |
-| Addons Odoo local — odoo/ | Planeado; ainda sem repositório específico validado |
-| Infraestrutura — infra/ | Planeado; ainda sem repositório específico validado |
+| [Addons Odoo local](https://github.com/marcelo-m7/boteco-pro-odoo) — odoo/ | Fundação Odoo 20.0 em validação |
+| [Infraestrutura](https://github.com/marcelo-m7/boteco-pro-infra) — infra/ | Stack de teste Odoo 20.0/PostgreSQL 16 em validação |
 
 A primeira composição preserva os gitlinks de [BotecoPRO](https://github.com/marcelo-m7/BotecoPRO), o superproject anterior. Não implica atualização das aplicações, deploy ou substituição imediata dos fluxos existentes. Git é a fonte de verdade para os commits fixados; não seguir branches flutuantes.
+
+## Versão-alvo
+
+Odoo Community 20.0 local e Odoo Online Enterprise SaaS 20.x para a integração fiscal. PostgreSQL 16 ou superior. A app e o website não instalam Odoo; devem respeitar o contrato JSON-2 de 20.x. Compatibilidade efetiva depende dos gates reais; nenhum ambiente fiscal é usado como fixture POS.
 
 ## Desenvolvimento
 
@@ -43,7 +47,7 @@ O tooling Android foi recuperado da baseline: `make tooling-test`, `make android
 
 ## Primeiro gate Odoo local
 
-O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 19, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a execução real requer os repos de addons e infra, ainda pendentes. Nenhum endpoint customizado ou ambiente real foi instalado.
+O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 20, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a execução real requer os repos de addons e infra, em validação. Nenhum endpoint customizado ou ambiente real foi instalado.
 
 ## Arquitetura e próximos passos
 

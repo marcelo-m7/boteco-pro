@@ -1,4 +1,4 @@
-"""Read-only acceptance probe for the disposable Boteco Pro Odoo 19 fixture."""
+"""Read-only acceptance probe for the disposable Boteco Pro Odoo 20 fixture."""
 
 import argparse
 import json
@@ -173,8 +173,8 @@ def denied(call, allow_empty=False):
 def run_contract(client, fixture):
     f = load_fixture(fixture)
     version = client.version()
-    require(isinstance(version, dict) and str(version.get("version", "")).startswith("19."),
-            "Expected Odoo 19 web/version")
+    require(isinstance(version, dict) and str(version.get("version", "")).startswith("20."),
+            "Expected Odoo 20 web/version")
     for auth in ("missing", "invalid"):
         denied(lambda: client.call("res.users", "context_get", auth=auth))
     identity = client.call("res.users", "context_get")
