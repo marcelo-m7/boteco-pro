@@ -1,12 +1,12 @@
 # Odoo local — primeiro contrato de aceitação (P0)
 
-**Estado:** probe implementado; fixture e execução contra servidor Odoo 20 reais pendentes. Não é uma API nova nem um backend de produção.
+**Estado:** fixture e probe aprovados contra Odoo 20 real em CI; Flutter contra Odoo local ainda pendente. Não é uma API nova nem um backend de produção.
 
 A referência é a revisão Flutter fixada no superproject e a [API JSON-2 de Odoo 20](https://www.odoo.com/documentation/20.0/developer/reference/external_api.html). A app já usa HTTPS, API key de utilizador, contexto de empresa e cabeçalho de base de dados opcional. Para o primeiro incremento, reutilizar modelos nativos, sem duplicar o catálogo em outro serviço.
 
 ## Fixture sintética
 
-O repo de addons deverá fornecer um addon de teste/seed explicitamente separado de dados de produção. Criar uma base descartável **boteco_contract_test** Odoo 20, POS/Restaurant instalados; sem ligação a Odoo Online, pagamentos, emissão de documentos, dados pessoais ou crons de integração.
+O repo de addons fornece o script `tests/seed_contract.py`, separado dos dados de produção e não instalado como addon. Criar uma base descartável **boteco_contract_test** Odoo 20, POS/Restaurant instalados; sem ligação a Odoo Online, pagamentos, emissão de documentos, dados pessoais ou crons de integração.
 
 | Entidade | Requisito |
 | --- | --- |
@@ -17,7 +17,7 @@ O repo de addons deverá fornecer um addon de teste/seed explicitamente separado
 | Restaurant | Um piso e uma mesa ativos por POS; piso B nunca partilhado com A |
 | Credencial | API key dedicada, efémera, revogada ao terminar; nenhuma password/chave no manifesto |
 
-Não usar categorias globais como fronteira de segurança. A autorização deve ser implementada e testada no Odoo, inclusive regras de acesso aos pisos e mesas. Não assumir que os modelos nativos já garantem todos estes limites. Os IDs gerados pelo seed devem ser exportados num JSON local (ver [exemplo de formato](odoo-local-fixture.example.json)); IDs do exemplo não representam uma base real.
+Não usar categorias globais como fronteira de segurança. A autorização deve ser implementada e testada no Odoo, inclusive restrições nativas `ir.access` aos pisos e mesas. Não assumir que os modelos nativos já garantem todos estes limites. Os IDs gerados pelo seed devem ser exportados num JSON local (ver [exemplo de formato](odoo-local-fixture.example.json)); IDs do exemplo não representam uma base real.
 
 ## Gate executável
 
@@ -45,6 +45,10 @@ O probe usa somente Python stdlib; a CA fornecida é usada para validação TLS/
 | Isolamento | Tentar ler IDs conhecidos de B (empresa, POS, produto, piso, mesa), com contexto A e B; só 401/403 ou lista vazia são aceites |
 
 O probe nunca envia chamadas de escrita. O resultado é agregado, sem chaves nem dados de resposta. Um erro HTTP diferente de autorização não conta como isolamento bem-sucedido. Os testes unitários usam transporte simulado; não provam o comportamento do Odoo real.
+
+## Evidência e limites
+
+CI real: [execução inicial aprovada](https://github.com/marcelo-m7/boteco-pro/actions/runs/49118073545). A fixture criou duas empresas e a API devolveu três produtos, uma categoria, um piso e uma mesa; dez leituras negativas passaram. Testes nativos do addon validaram também rejeição de escritas sobre produtos. Não constitui auditoria de todas as permissões nem validação fiscal.
 
 ## Saída desta fase
 

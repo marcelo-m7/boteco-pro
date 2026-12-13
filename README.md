@@ -50,7 +50,7 @@ make local-smoke
 make down
 ```
 
-A inicialização monta os addons do checkout fixado. O proxy escuta apenas em `127.0.0.1:8443`; a base e as credenciais são sintéticas. Não é um ambiente de produção ou uma fixture multiempresa completa. `make down` preserva os volumes. Ver [infra/README.md](infra/README.md).
+A inicialização monta os addons do checkout fixado. O proxy escuta apenas em `127.0.0.1:8443`; a base e as credenciais são sintéticas. Não é um ambiente de produção. A fixture multiempresa é criada separadamente pelo workflow de integração descartável. `make down` preserva os volumes. Ver [infra/README.md](infra/README.md).
 
 ## Validação móvel e evidências
 
@@ -58,7 +58,7 @@ O tooling Android foi recuperado da baseline: `make tooling-test`, `make android
 
 ## Primeiro gate Odoo local
 
-O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 20, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a execução completa depende da fixture de duas empresas e das ACLs ainda por implementar. A instalação do addon e HTTPS local já passaram nas CI dos componentes. Nenhum ambiente de produção foi alterado.
+O [contrato executável](contracts/odoo-local.md) verifica o perfil JSON-2 de catálogo e mesas em Odoo 20, com TLS e tentativas negativas de acesso interempresa. Os testes unitários fazem parte de `make check`; a fixture de duas empresas e o contrato HTTPS real passaram em CI, com 10 verificações negativas de leitura. A validação Flutter em dispositivo real e a autorização completa de operações continuam pendentes. Nenhum ambiente de produção foi alterado.
 
 ## Arquitetura e próximos passos
 
