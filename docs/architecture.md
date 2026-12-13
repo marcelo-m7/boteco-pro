@@ -1,19 +1,33 @@
-# Architecture
+# Arquitetura Boteco Pro
 
-The superproject is the integration boundary, not a shared application runtime. Use independent component repositories where release cadence, permissions or technology justify it. Prefer a modular monolith inside each component; split services only when necessary.
+## Atual — baseline preservada
 
-## Product-specific decisions (fill in when creating a product)
+Flutter nativo → HTTPS/JSON-2 → Odoo Online. O MVP existente consulta identidade, empresas, POS, catálogo e mesas; conserva snapshot e comanda não fiscal localmente. O website é independente. Ver [arquitetura anterior](https://github.com/marcelo-m7/BotecoPRO/blob/main/docs/architecture/odoo-online-direct.md). A integração aqui não altera o comportamento.
 
-| Concern | Decision |
+## Alvo — Edge-to-Cloud (proposta)
+
+```mermaid
+flowchart TD
+  A[Flutter / dispositivos] -->|API autenticada na LAN| B[Odoo local + addons]
+  B --> C[(PostgreSQL local)]
+  B --> D[Outbox persistente]
+  D -->|HTTPS e reconciliação| E[Odoo Online]
+  W[Website] 
+```
+
+| Domínio | Fonte de verdade proposta |
 | --- | --- |
-| Product scope | TBD |
-| Components and owners | TBD |
-| Data ownership / source of truth | TBD |
-| Trust boundaries and tenancy | TBD |
-| Deployment environments | TBD |
-| Availability and recovery objectives | TBD |
-| External integrations and compliance | TBD |
+| Sessões, mesas, pedidos, catálogo e stock operacional | Odoo local |
+| Estado da sincronização | Odoo local |
+| Documentos fiscais | Sistema autorizado a emitir, a definir por jurisdição |
+| Contabilidade | Odoo Online, conforme contrato e política fiscal |
 
-Document interfaces, authentication, failure behavior, migrations and compatibility guarantees in contracts/ and ADRs. For distributed writes, explicitly assess idempotency, retries, reconciliation and transactional outbox needs. A component release must not silently break a pinned ecosystem release.
+Odoo local é uma unidade de operação por estabelecimento (hipótese inicial); validar topologia multiestabelecimento antes de provisionar. Flutter não recalcula regras fiscais, nem guarda credenciais administrativas. A API deverá usar sessões/tokens de privilégio mínimo, TLS confiável, autorização por empresa/POS e isolamento de dados. Operação sem Internet pressupõe LAN e servidor local disponíveis; perda também da LAN exige uma política distinta.
 
-For an edge/cloud product, specify offline behavior, local versus central data ownership, recovery and legal constraints. Operational continuity is not proof of fiscal compliance.
+## Limites e transição
+
+Preservar MVP direto em modo explicitamente separado enquanto a integração local é desenvolvida e validada. Usar modelos nativos Odoo; evitar backend paralelo, duplicação de stock ou contabilidade. A outbox deve gravar evento e operação na mesma transação; retries com backoff, chave idempotente, reconciliação e estados de falha visíveis. Não reenviar uma escrita ambígua sem verificar o resultado remoto. Nunca assumir que entrega exatamente uma vez é garantida.
+
+Odoo Online não é destino para instalar addons Python arbitrários. Validar plano/API, permissões e operações suportadas numa instância de testes. Não enviar credenciais ao Flutter para sincronização fiscal; o adaptador fica no servidor local. Separar contabilização, emissão fiscal e pagamento.
+
+Nenhuma venda, pagamento, escrita contabilística ou emissão fiscal real será ativada apenas por integrar este superproject.

@@ -2,7 +2,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.ecosystem import components, valid_url
+from scripts.ecosystem import components, valid_url, component_command
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -50,6 +50,14 @@ class WorkspaceTests(unittest.TestCase):
         self.configure(url="https://user:secret@example.com/repo.git")
         with self.assertRaisesRegex(ValueError, "unsupported remote"):
             components(self.root)
+
+    def test_native_commands(self):
+        self.assertEqual(component_command(self.root, "app", "lint"),
+                         ["flutter", "analyze", "--fatal-infos"])
+        self.assertEqual(component_command(self.root, "website", "build"),
+                         ["pnpm", "run", "build"])
+        with self.assertRaisesRegex(ValueError, "No command"):
+            component_command(self.root, "odoo", "test")
 
     def test_supported_remotes(self):
         self.assertTrue(valid_url("git@github.com:example/app.git"))

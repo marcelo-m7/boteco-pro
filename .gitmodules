@@ -1,1 +1,6 @@
-# Register real components with git submodule add. Git owns the revision pins.
+[submodule "app"]
+	path = app
+	url = https://github.com/marcelo-m7/BotecoPro-app.git
+[submodule "website"]
+	path = website
+	url = https://github.com/marcelo-m7/BotecoPRO-website.git

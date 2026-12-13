@@ -1,49 +1,48 @@
-# Monynha Ecosystem Template
+# Boteco Pro
 
-A lightweight, stack-neutral Git superproject for Monynha Softwares products composed of independently versioned repositories.
+Ecossistema de gestão de bares e restaurantes da Monynha Softwares. Este superproject coordena os componentes, contratos, decisões e versões de integração, sem duplicar o código das aplicações.
 
-## Quick start
+## Estado atual
 
-Create a new repository from this template (or copy its tracked files into a new repository), rename this README and adapt the architecture document. Register only real component repositories:
+| Componente | Estado |
+| --- | --- |
+| [Flutter](https://github.com/marcelo-m7/BotecoPro-app) — app/ | Integrado; MVP Odoo Online direto, leitura e comanda local não fiscal |
+| [Website](https://github.com/marcelo-m7/BotecoPRO-website) — website/ | Integrado; revisão herdada do superproject anterior |
+| Addons Odoo local — odoo/ | Planeado; ainda sem repositório específico validado |
+| Infraestrutura — infra/ | Planeado; ainda sem repositório específico validado |
+
+A primeira composição preserva os gitlinks de [BotecoPRO](https://github.com/marcelo-m7/BotecoPRO), o superproject anterior. Não implica atualização das aplicações, deploy ou substituição imediata dos fluxos existentes. Git é a fonte de verdade para os commits fixados; não seguir branches flutuantes.
+
+## Desenvolvimento
 
 ```sh
-git submodule add git@github.com:YOUR_OWNER/YOUR_PRODUCT-app.git app
-git submodule add git@github.com:YOUR_OWNER/YOUR_PRODUCT-website.git website
-git submodule add git@github.com:YOUR_OWNER/YOUR_PRODUCT-odoo.git odoo
-git submodule add git@github.com:YOUR_OWNER/YOUR_PRODUCT-infra.git infra
-git commit -m "feat: register ecosystem components"
+git clone --recurse-submodules https://github.com/marcelo-m7/boteco-pro.git
+cd boteco-pro
+make check
+make doctor
+make status
 ```
 
-The paths and URLs above are examples, not required components. Git records exact commit IDs in the parent repository; .gitmodules records the paths and remotes. Do not duplicate those references in another manifest.
+Requisitos para o workspace: Git, Make, Python 3.9+. Para desenvolver os componentes, instalar as ferramentas compatíveis com as revisões fixadas:
 
-Clone an existing product with `git clone --recurse-submodules <repository-url>` or run `make bootstrap` after cloning normally. You need Git, GNU Make and Python 3.9+; Docker Compose is optional. Authenticate separately for private component repositories.
-
-| Command | Purpose |
-| --- | --- |
-| make bootstrap | Checkout the pinned component revisions |
-| make check | Validate Git metadata and run template unit tests (no component checkout required) |
-| make doctor | Verify that all component revisions are initialized and match the pins |
-| make status | Inspect parent and component revisions |
-| make test / lint / build | Run the corresponding Make targets in all registered components |
-| make dev / logs / down | Control an optional product-owned Compose environment |
-
-Component repositories expose their own Makefile targets (test, lint, build); missing targets fail explicitly. A product without any registered components runs only the template checks. Define a real compose.yaml in the product root before using the Compose commands; no services are prescribed here.
-
-## Repository layout
-
-```text
-.github/           CI and pull request convention
-contracts/         Shared API and event specifications
-docs/              Architecture, development, release and ADR guidance
-scripts/           Small dependency-free workspace helper
-tests/             Template tests; product integration tests belong here
-AGENTS.md          Repository-wide engineering rules
-Makefile           Common developer interface
-.gitmodules        Component remotes and paths (initially empty)
+```sh
+(cd app && flutter pub get)
+(cd website && pnpm install --frozen-lockfile)
+make lint
+make test
+make build
 ```
 
-The superproject owns cross-component contracts, integration tests and compatible release pins. Each component owns its implementation, dependency lockfiles, tests, pipeline and releases. Keep product-specific infrastructure in its own repository.
+O build móvel é APK Android de debug, não distribuição de produção. Consultar a documentação e CI de cada componente para versões de Flutter/Java/Android/Node/pnpm. Os checks do superproject validam metadados e checkout, não substituem a CI nativa nem constituem testes E2E.
 
-Read [architecture](docs/architecture.md), [development](docs/development.md), [release process](docs/releases.md), and [security](SECURITY.md). See [ADR 0001](docs/adr/0001-polyrepo.md) for the default design decision.
+O MVP mantém a conexão Odoo Online existente. Não usar credenciais de produção em testes, não embutir API keys no website, não publicar dados de clientes. Nenhum ambiente Compose ou deploy está ativo neste repositório.
 
-This template does not deploy anything, create child repositories, define a product license or configure GitHub repository settings. Choose these explicitly for each product. Template improvements do not automatically propagate to repositories created from it; apply them via reviewed PRs.
+## Arquitetura e próximos passos
+
+- [Arquitetura atual e alvo](docs/architecture.md)
+- [Roadmap e critérios de aceitação](docs/roadmap.md)
+- [ADR: transição edge-to-cloud](docs/adr/0002-edge-to-cloud.md)
+- [Desenvolvimento](docs/development.md), [releases](docs/releases.md), [segurança](SECURITY.md)
+- [Contratos](contracts/README.md)
+
+A arquitetura alvo prevê Odoo local com addons, operação na rede do estabelecimento e sincronização contabilística/fiscal controlada com Odoo Online. Isto ainda é uma proposta, não uma funcionalidade disponível. Emissão fiscal depende de enquadramento legal e validação especializada.
